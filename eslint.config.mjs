@@ -1,9 +1,13 @@
-import nx from '@nx/eslint-plugin';
+import nx from '@nx/eslint-plugin'
+import eslintPluginJsonc from 'eslint-plugin-jsonc'
+import jsoncParser from 'jsonc-eslint-parser'
+import { sheriff } from 'eslint-config-sheriff'
 
 export default [
   ...nx.configs['flat/base'],
   ...nx.configs['flat/typescript'],
   ...nx.configs['flat/javascript'],
+  ...sheriff({}),
   {
     ignores: ['**/dist'],
   },
@@ -36,7 +40,24 @@ export default [
       '**/*.cjs',
       '**/*.mjs',
     ],
+    languageOptions: {
+      parserOptions: {
+        project: './tsconfig.eslint.json',
+      },
+    },
     // Override or add rules here
-    rules: {},
+    rules: {
+      '@typescript-eslint/no-unsafe-argument': 'warn',
+      '@typescript-eslint/no-unsafe-member-access': 'warn',
+      '@typescript-eslint/restrict-template-expressions': 'warn',
+      'no-console': 'warn',
+    },
   },
-];
+  ...eslintPluginJsonc.configs['flat/recommended-with-json'],
+  {
+    files: ['*.json', '*.json5'],
+    languageOptions: {
+      parser: jsoncParser,
+    },
+  },
+]

@@ -1,14 +1,15 @@
-import express from 'express';
+import express from 'express'
+import { env } from '@/config/environment'
 
-const host = process.env.HOST ?? 'localhost';
-const port = process.env.PORT ? Number(process.env.PORT) : 3000;
+const host = env.HOST
+const port = env.PORT
 
-const app = express();
+const app = express()
 
 app.get('/', (req, res) => {
-  res.send({ message: 'Hello API' });
-});
+  res.send({ message: 'Hello API' })
+})
 
 app.listen(port, host, () => {
-  console.log(`[ ready ] http://${host}:${port}`);
-});
+  console.log(`[ ready ] http://${host}:${port}`)
+})

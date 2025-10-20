@@ -17,5 +17,6 @@
     "strict": true,
     "target": "es2022",
     "customConditions": ["@trello-mern/source"]
-  }
+  },
+  "files": ["reset.d.ts"]
 }
