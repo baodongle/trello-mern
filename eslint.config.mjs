@@ -51,6 +51,7 @@ export default [
       '@typescript-eslint/naming-convention': 'off',
       '@typescript-eslint/no-redundant-type-constituents': 'off',
       '@typescript-eslint/no-unnecessary-condition': 'warn',
+      '@typescript-eslint/no-unsafe-argument': 'off',
       '@typescript-eslint/no-unused-vars': [
         'error',
         { argsIgnorePattern: 'next' },

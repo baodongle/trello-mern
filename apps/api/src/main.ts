@@ -2,12 +2,20 @@ import exitHook from 'exit-hook'
 import express from 'express'
 import { env } from './config/environment'
 import { closeDb, connectDb } from './config/mongodb'
+import { errorHandlingMiddleware } from './middlewares/error-handling.middleware'
+import { APIs_V1 } from './routes/v1'
 
 const startServer = () => {
   const host = env.HOST
   const port = env.PORT
 
   const app = express()
+
+  app.use(express.json())
+
+  app.use('/v1', APIs_V1)
+
+  app.use(errorHandlingMiddleware)
 
   app.listen(port, host, () => {
     console.log(`3. [ ready ] http://${host}:${port}`)
