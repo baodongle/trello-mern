@@ -1,5 +1,7 @@
+import cors from 'cors'
 import exitHook from 'exit-hook'
 import express from 'express'
+import { corsOptions } from './config/cors'
 import { env } from './config/environment'
 import { closeDb, connectDb } from './config/mongodb'
 import { errorHandlingMiddleware } from './middlewares/error-handling.middleware'
@@ -10,6 +12,8 @@ const startServer = () => {
   const port = env.PORT
 
   const app = express()
+
+  app.use(cors(corsOptions))
 
   app.use(express.json())
 

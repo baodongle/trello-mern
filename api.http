@@ -9,3 +9,7 @@ Content-Type: application/json
   "title": "",
   "description": ""
 }
+
+###
+GET http://localhost:3000/v1/boards/68f5ccffa39d434d9f962a45
+

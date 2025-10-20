@@ -1,3 +1,4 @@
+import { ObjectId, type WithId } from 'mongodb'
 import { getDb } from '../config/mongodb'
 import {
   BOARD_COLLECTION_NAME,
@@ -5,6 +6,11 @@ import {
   type BoardSchema,
   type CreateBoardWithSlug,
 } from '../models/board.model'
+import { CARD_COLLECTION_NAME, type CardSchema } from '../models/card.model'
+import {
+  COLUMN_COLLECTION_NAME,
+  type ColumnSchema,
+} from '../models/column.model'
 
 class BoardRepository {
   createNew = async (data: CreateBoardWithSlug) => {
@@ -13,6 +19,57 @@ class BoardRepository {
     return await getDb()
       .collection<BoardSchema>(BOARD_COLLECTION_NAME)
       .insertOne(validData)
+  }
+
+  getDetails = async (boardId: string) => {
+    const result = await getDb()
+      .collection<BoardSchema>(BOARD_COLLECTION_NAME)
+      .aggregate<
+        BoardSchema & {
+          columns: WithId<ColumnSchema>[]
+          cards: CardSchema[]
+        }
+      >([
+        {
+          $match: {
+            _id: new ObjectId(boardId),
+            _destroy: false,
+          },
+        },
+        {
+          $lookup: {
+            from: COLUMN_COLLECTION_NAME,
+            localField: '_id',
+            foreignField: 'boardId',
+            as: 'columns',
+            pipeline: [
+              {
+                $match: {
+                  _destroy: false,
+                },
+              },
+            ],
+          },
+        },
+        {
+          $lookup: {
+            from: CARD_COLLECTION_NAME,
+            localField: '_id',
+            foreignField: 'boardId',
+            as: 'cards',
+            pipeline: [
+              {
+                $match: {
+                  _destroy: false,
+                },
+              },
+            ],
+          },
+        },
+      ])
+      .toArray()
+
+    return result[0] || null
   }
 
   private validateBeforeCreate = (data: CreateBoardWithSlug) => {

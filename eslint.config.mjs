@@ -7,7 +7,9 @@ export default [
   ...nx.configs['flat/base'],
   ...nx.configs['flat/typescript'],
   ...nx.configs['flat/javascript'],
-  ...sheriff({}),
+  ...sheriff({
+    remeda: true,
+  }),
   {
     ignores: ['**/dist'],
   },
