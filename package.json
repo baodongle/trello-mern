@@ -10,8 +10,12 @@
   },
   "dependencies": {
     "@t3-oss/env-core": "^0.13.8",
+    "exit-hook": "^5.0.0",
     "express": "^5.1.0",
-    "zod": "^4.1.12"
+    "http-status-codes": "^2.3.0",
+    "mongodb": "^6.20.0",
+    "zod": "^4.1.12",
+    "zod-validation-error": "^4.0.2"
   },
   "devDependencies": {
     "@eslint/js": "^9.38.0",

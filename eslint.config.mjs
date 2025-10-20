@@ -47,10 +47,20 @@ export default [
     },
     // Override or add rules here
     rules: {
-      '@typescript-eslint/no-unsafe-argument': 'warn',
-      '@typescript-eslint/no-unsafe-member-access': 'warn',
+      '@typescript-eslint/explicit-module-boundary-types': 'off',
+      '@typescript-eslint/naming-convention': 'off',
+      '@typescript-eslint/no-redundant-type-constituents': 'off',
+      '@typescript-eslint/no-unnecessary-condition': 'warn',
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        { argsIgnorePattern: 'next' },
+      ],
       '@typescript-eslint/restrict-template-expressions': 'warn',
       'no-console': 'warn',
+      'no-restricted-syntax/noAccessModifiers': 'off',
+      'no-restricted-syntax/noClasses': 'off',
+      'no-void': ['off', { allowAsStatement: true }],
+      'unicorn/prefer-top-level-await': 'off',
     },
   },
   ...eslintPluginJsonc.configs['flat/recommended-with-json'],
