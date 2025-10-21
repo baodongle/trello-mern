@@ -23,6 +23,7 @@ export const CreateBoardSchema = BOARD_COLLECTION_SCHEMA.pick({
   description: true,
   type: true,
 })
+
 export const CreateBoardWithSlugSchema = BOARD_COLLECTION_SCHEMA.pick({
   title: true,
   description: true,
@@ -30,6 +31,14 @@ export const CreateBoardWithSlugSchema = BOARD_COLLECTION_SCHEMA.pick({
   slug: true,
 })
 
+export const UpdateBoardSchema = BOARD_COLLECTION_SCHEMA.pick({
+  title: true,
+  description: true,
+  type: true,
+  columnOrderIds: true,
+}).partial()
+
 export type BoardSchema = z.infer<typeof BOARD_COLLECTION_SCHEMA>
 export type CreateBoard = z.infer<typeof CreateBoardSchema>
 export type CreateBoardWithSlug = z.infer<typeof CreateBoardWithSlugSchema>
+export type UpdateBoard = z.infer<typeof UpdateBoardSchema>

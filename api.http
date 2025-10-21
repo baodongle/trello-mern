@@ -6,19 +6,20 @@ POST http://localhost:3000/v1/boards
 Content-Type: application/json
 
 {
-  "title": "",
-  "description": ""
+  "title": "Project Roadmap",
+  "description": "High-level plan and milestones for Q4 launch.",
+  "type": "public"
 }
 
 ###
-GET http://localhost:3000/v1/boards/68f5ccffa39d434d9f962a45
+GET http://localhost:3000/v1/boards/68f710c6658088fa10d9b8f9
 
 ###
 POST http://localhost:3000/v1/columns
 Content-Type: application/json
 
 {
-  "boardId": "68f5ccffa39d434d9f962a45",
+  "boardId": "68f710c6658088fa10d9b8f9",
   "title": "Backlog"
 }
 
@@ -27,7 +28,7 @@ POST http://localhost:3000/v1/cards
 Content-Type: application/json
 
 {
-  "boardId": "68f5ccffa39d434d9f962a45",
-  "columnId": "68f6f49b7e7e5f1886a8276e",
+  "boardId": "68f710c6658088fa10d9b8f9",
+  "columnId": "68f710d0658088fa10d9b8fa",
   "title": "Implement card drag-and-drop"
 }

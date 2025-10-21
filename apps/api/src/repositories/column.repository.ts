@@ -1,3 +1,4 @@
+import { omit } from 'lodash'
 import { ObjectId, type WithId } from 'mongodb'
 import { getDb } from '../config/mongodb'
 import type { CardSchema } from '../models/card.model'
@@ -6,7 +7,10 @@ import {
   COLUMN_COLLECTION_SCHEMA,
   type ColumnSchema,
   type CreateColumn,
+  type UpdateColumn,
 } from '../models/column.model'
+
+const INVALID_UPDATE_FIELDS = ['_id', 'boardId', 'createdAt']
 
 class ColumnRepository {
   createNew = async (data: CreateColumn) => {
@@ -33,6 +37,21 @@ class ColumnRepository {
       .findOneAndUpdate(
         { _id: card.columnId },
         { $push: { cardOrderIds: card._id } },
+        { returnDocument: 'after' },
+      )
+  }
+
+  update = async (columnId: string, data: UpdateColumn) => {
+    const updateData = {
+      ...omit(data, INVALID_UPDATE_FIELDS),
+      updatedAt: new Date(),
+    }
+
+    return await getDb()
+      .collection<ColumnSchema>(COLUMN_COLLECTION_NAME)
+      .findOneAndUpdate(
+        { _id: new ObjectId(columnId), _destroy: false },
+        { $set: updateData },
         { returnDocument: 'after' },
       )
   }

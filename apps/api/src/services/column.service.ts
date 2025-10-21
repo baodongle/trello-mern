@@ -1,6 +1,8 @@
-import type { CreateColumn } from '../models/column.model'
+import { StatusCodes } from 'http-status-codes'
+import type { CreateColumn, UpdateColumn } from '../models/column.model'
 import { boardRepository } from '../repositories/board.repository'
 import { columnRepository } from '../repositories/column.repository'
+import ApiError from '../utils/api-error'
 
 class ColumnService {
   createNew = async (body: CreateColumn) => {
@@ -14,6 +16,16 @@ class ColumnService {
     }
 
     return createdColumn
+  }
+
+  update = async (columnId: string, data: UpdateColumn) => {
+    const updatedColumn = await columnRepository.update(columnId, data)
+
+    if (!updatedColumn) {
+      throw new ApiError(StatusCodes.NOT_FOUND, 'Column not found!')
+    }
+
+    return updatedColumn
   }
 }
 

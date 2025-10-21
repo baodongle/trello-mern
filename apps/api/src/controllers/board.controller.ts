@@ -23,6 +23,17 @@ class BoardController {
       next(error)
     }
   }
+
+  update: RequestHandler = async (req, res, next) => {
+    try {
+      const boardId = req.params.id
+      const updatedBoard = await boardService.update(boardId, req.body)
+
+      res.status(StatusCodes.OK).json(updatedBoard)
+    } catch (error) {
+      next(error)
+    }
+  }
 }
 
 export const boardController = new BoardController()

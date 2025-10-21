@@ -1,13 +1,27 @@
-import type { Handler } from 'express'
+import type { RequestHandler } from 'express'
 import { StatusCodes } from 'http-status-codes'
 import { fromError } from 'zod-validation-error'
-import { CreateColumnSchema } from '../models/column.model'
+import { CreateColumnSchema, UpdateColumnSchema } from '../models/column.model'
 import ApiError from '../utils/api-error'
 
 class ColumnValidation {
-  createNew: Handler = (req, _res, next) => {
+  createNew: RequestHandler = (req, _res, next) => {
     try {
       CreateColumnSchema.parse(req.body)
+      next()
+    } catch (error) {
+      next(
+        new ApiError(
+          StatusCodes.UNPROCESSABLE_ENTITY,
+          fromError(error).toString(),
+        ),
+      )
+    }
+  }
+
+  update: RequestHandler = (req, _res, next) => {
+    try {
+      UpdateColumnSchema.parse(req.body)
       next()
     } catch (error) {
       next(

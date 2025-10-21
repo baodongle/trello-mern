@@ -20,5 +20,11 @@ export const CreateColumnSchema = COLUMN_COLLECTION_SCHEMA.pick({
   title: true,
 })
 
+export const UpdateColumnSchema = COLUMN_COLLECTION_SCHEMA.pick({
+  title: true,
+  cardOrderIds: true,
+}).partial()
+
 export type ColumnSchema = z.infer<typeof COLUMN_COLLECTION_SCHEMA>
 export type CreateColumn = z.infer<typeof CreateColumnSchema>
+export type UpdateColumn = z.infer<typeof UpdateColumnSchema>

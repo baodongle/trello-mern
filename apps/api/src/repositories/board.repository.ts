@@ -1,3 +1,4 @@
+import { omit } from 'lodash'
 import { ObjectId, type WithId } from 'mongodb'
 import { getDb } from '../config/mongodb'
 import {
@@ -5,12 +6,15 @@ import {
   BOARD_COLLECTION_SCHEMA,
   type BoardSchema,
   type CreateBoardWithSlug,
+  type UpdateBoard,
 } from '../models/board.model'
 import { CARD_COLLECTION_NAME, type CardSchema } from '../models/card.model'
 import {
   COLUMN_COLLECTION_NAME,
   type ColumnSchema,
 } from '../models/column.model'
+
+const INVALID_UPDATE_FIELDS = ['_id', 'createdAt']
 
 class BoardRepository {
   createNew = async (data: CreateBoardWithSlug) => {
@@ -78,6 +82,21 @@ class BoardRepository {
       .findOneAndUpdate(
         { _id: column.boardId },
         { $push: { columnOrderIds: column._id } },
+        { returnDocument: 'after' },
+      )
+  }
+
+  update = async (boardId: string, data: UpdateBoard) => {
+    const updateData = {
+      ...omit(data, INVALID_UPDATE_FIELDS),
+      updatedAt: new Date(),
+    }
+
+    return await getDb()
+      .collection<BoardSchema>(BOARD_COLLECTION_NAME)
+      .findOneAndUpdate(
+        { _id: new ObjectId(boardId), _destroy: false },
+        { $set: updateData },
         { returnDocument: 'after' },
       )
   }

@@ -12,6 +12,17 @@ class ColumnController {
       next(error)
     }
   }
+
+  update: RequestHandler = async (req, res, next) => {
+    try {
+      const columnId = req.params.id
+      const updatedColumn = await columnService.update(columnId, req.body)
+
+      res.status(StatusCodes.OK).json(updatedColumn)
+    } catch (error) {
+      next(error)
+    }
+  }
 }
 
 export const columnController = new ColumnController()

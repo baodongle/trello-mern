@@ -1,3 +1,4 @@
+import { omit } from 'lodash'
 import { ObjectId } from 'mongodb'
 import { getDb } from '../config/mongodb'
 import {
@@ -5,7 +6,10 @@ import {
   CARD_COLLECTION_SCHEMA,
   type CardSchema,
   type CreateCard,
+  type UpdateCard,
 } from '../models/card.model'
+
+const INVALID_UPDATE_FIELDS = ['_id', 'boardId', 'createdAt']
 
 class CardRepository {
   createNew = async (data: CreateCard) => {
@@ -25,6 +29,21 @@ class CardRepository {
     return await getDb()
       .collection<CardSchema>(CARD_COLLECTION_NAME)
       .findOne({ _id: cardId })
+  }
+
+  update = async (cardId: string, data: UpdateCard) => {
+    const updateData = {
+      ...omit(data, INVALID_UPDATE_FIELDS),
+      updatedAt: new Date(),
+    }
+
+    return await getDb()
+      .collection<CardSchema>(CARD_COLLECTION_NAME)
+      .findOneAndUpdate(
+        { _id: new ObjectId(cardId), _destroy: false },
+        { $set: updateData },
+        { returnDocument: 'after' },
+      )
   }
 
   private validateBeforeCreate = (data: CreateCard) => {

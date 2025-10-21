@@ -22,5 +22,11 @@ export const CreateCardSchema = CARD_COLLECTION_SCHEMA.pick({
   title: true,
 })
 
+export const UpdateCardSchema = CARD_COLLECTION_SCHEMA.pick({
+  title: true,
+  description: true,
+}).partial()
+
 export type CardSchema = z.infer<typeof CARD_COLLECTION_SCHEMA>
 export type CreateCard = z.infer<typeof CreateCardSchema>
+export type UpdateCard = z.infer<typeof UpdateCardSchema>

@@ -6,6 +6,7 @@ import type {
   BoardSchema,
   CreateBoard,
   CreateBoardWithSlug,
+  UpdateBoard,
 } from '../models/board.model'
 import type { CardSchema } from '../models/card.model'
 import type { ColumnSchema } from '../models/column.model'
@@ -41,6 +42,16 @@ class BoardService {
     })
 
     return omit(resBoard, ['cards'])
+  }
+
+  update = async (boardId: string, data: UpdateBoard) => {
+    const updatedBoard = await boardRepository.update(boardId, data)
+
+    if (!updatedBoard) {
+      throw new ApiError(StatusCodes.NOT_FOUND, 'Board not found!')
+    }
+
+    return updatedBoard
   }
 }
 
