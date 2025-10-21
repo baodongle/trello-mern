@@ -72,6 +72,16 @@ class BoardRepository {
     return result[0] || null
   }
 
+  pushColumnOrderIds = async (column: WithId<ColumnSchema>) => {
+    return await getDb()
+      .collection<BoardSchema>(BOARD_COLLECTION_NAME)
+      .findOneAndUpdate(
+        { _id: column.boardId },
+        { $push: { columnOrderIds: column._id } },
+        { returnDocument: 'after' },
+      )
+  }
+
   private validateBeforeCreate = (data: CreateBoardWithSlug) => {
     return BOARD_COLLECTION_SCHEMA.parse(data)
   }

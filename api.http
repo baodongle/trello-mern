@@ -13,3 +13,21 @@ Content-Type: application/json
 ###
 GET http://localhost:3000/v1/boards/68f5ccffa39d434d9f962a45
 
+###
+POST http://localhost:3000/v1/columns
+Content-Type: application/json
+
+{
+  "boardId": "68f5ccffa39d434d9f962a45",
+  "title": "Backlog"
+}
+
+###
+POST http://localhost:3000/v1/cards
+Content-Type: application/json
+
+{
+  "boardId": "68f5ccffa39d434d9f962a45",
+  "columnId": "68f6f49b7e7e5f1886a8276e",
+  "title": "Implement card drag-and-drop"
+}

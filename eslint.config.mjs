@@ -8,7 +8,7 @@ export default [
   ...nx.configs['flat/typescript'],
   ...nx.configs['flat/javascript'],
   ...sheriff({
-    remeda: true,
+    lodash: true,
   }),
   {
     ignores: ['**/dist'],

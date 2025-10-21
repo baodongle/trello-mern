@@ -1,6 +1,6 @@
 import { StatusCodes } from 'http-status-codes'
+import { cloneDeep, omit } from 'lodash'
 import type { WithId } from 'mongodb'
-import { clone, omit } from 'remeda'
 import slug from 'slug'
 import type {
   BoardSchema,
@@ -32,7 +32,7 @@ class BoardService {
     const resBoard: BoardSchema & {
       columns: (WithId<ColumnSchema> & { cards?: CardSchema[] })[]
       cards: CardSchema[]
-    } = clone(board)
+    } = cloneDeep(board)
 
     resBoard.columns.forEach((column) => {
       column.cards = resBoard.cards.filter((card) =>

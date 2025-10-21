@@ -1,0 +1,17 @@
+import type { RequestHandler } from 'express'
+import { StatusCodes } from 'http-status-codes'
+import { cardService } from '../services/card.service'
+
+class CardController {
+  createNew: RequestHandler = async (req, res, next) => {
+    try {
+      const createdCard = await cardService.createNew(req.body)
+
+      res.status(StatusCodes.CREATED).json(createdCard)
+    } catch (error) {
+      next(error)
+    }
+  }
+}
+
+export const cardController = new CardController()
