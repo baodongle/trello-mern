@@ -25,6 +25,11 @@ export const UpdateColumnSchema = COLUMN_COLLECTION_SCHEMA.pick({
   cardOrderIds: true,
 }).partial()
 
+export const DeleteColumnSchema = z.object({
+  id: ObjectIdCompatible,
+})
+
 export type ColumnSchema = z.infer<typeof COLUMN_COLLECTION_SCHEMA>
 export type CreateColumn = z.infer<typeof CreateColumnSchema>
 export type UpdateColumn = z.infer<typeof UpdateColumnSchema>
+export type DeleteColumn = z.infer<typeof DeleteColumnSchema>

@@ -86,7 +86,7 @@ class BoardRepository {
       )
   }
 
-  update = async (boardId: string, data: UpdateBoard) => {
+  update = async (boardId: string | ObjectId, data: UpdateBoard) => {
     const updateData = {
       ...omit(data, INVALID_UPDATE_FIELDS),
       updatedAt: new Date(),
@@ -97,6 +97,16 @@ class BoardRepository {
       .findOneAndUpdate(
         { _id: new ObjectId(boardId), _destroy: false },
         { $set: updateData },
+        { returnDocument: 'after' },
+      )
+  }
+
+  pullColumnOrderIds = async (column: WithId<ColumnSchema>) => {
+    return await getDb()
+      .collection<BoardSchema>(BOARD_COLLECTION_NAME)
+      .findOneAndUpdate(
+        { _id: column.boardId },
+        { $pull: { columnOrderIds: column._id } },
         { returnDocument: 'after' },
       )
   }

@@ -25,10 +25,10 @@ class ColumnRepository {
       .insertOne(newColumnToAdd)
   }
 
-  findOneById = async (columnId: ObjectId) => {
+  findOneById = async (columnId: string | ObjectId) => {
     return await getDb()
       .collection<ColumnSchema>(COLUMN_COLLECTION_NAME)
-      .findOne({ _id: columnId })
+      .findOne({ _id: new ObjectId(columnId) })
   }
 
   pushCardOrderIds = async (card: WithId<CardSchema>) => {
@@ -41,7 +41,7 @@ class ColumnRepository {
       )
   }
 
-  update = async (columnId: string, data: UpdateColumn) => {
+  update = async (columnId: string | ObjectId, data: UpdateColumn) => {
     const updateData = {
       ...omit(data, INVALID_UPDATE_FIELDS),
       updatedAt: new Date(),
@@ -54,6 +54,12 @@ class ColumnRepository {
         { $set: updateData },
         { returnDocument: 'after' },
       )
+  }
+
+  deleteOneById = async (columnId: string | ObjectId) => {
+    return await getDb()
+      .collection<ColumnSchema>(COLUMN_COLLECTION_NAME)
+      .deleteOne({ _id: new ObjectId(columnId) })
   }
 
   private validateBeforeCreate = (data: CreateColumn) => {

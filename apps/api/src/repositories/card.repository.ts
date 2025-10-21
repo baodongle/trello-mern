@@ -31,7 +31,7 @@ class CardRepository {
       .findOne({ _id: cardId })
   }
 
-  update = async (cardId: string, data: UpdateCard) => {
+  update = async (cardId: string | ObjectId, data: UpdateCard) => {
     const updateData = {
       ...omit(data, INVALID_UPDATE_FIELDS),
       updatedAt: new Date(),
@@ -44,6 +44,12 @@ class CardRepository {
         { $set: updateData },
         { returnDocument: 'after' },
       )
+  }
+
+  deleteManyByColumnId = async (columnId: string | ObjectId) => {
+    return await getDb()
+      .collection<CardSchema>(CARD_COLLECTION_NAME)
+      .deleteMany({ columnId: new ObjectId(columnId) })
   }
 
   private validateBeforeCreate = (data: CreateCard) => {

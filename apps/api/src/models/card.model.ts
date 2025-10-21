@@ -23,6 +23,7 @@ export const CreateCardSchema = CARD_COLLECTION_SCHEMA.pick({
 })
 
 export const UpdateCardSchema = CARD_COLLECTION_SCHEMA.pick({
+  columnId: true,
   title: true,
   description: true,
 }).partial()

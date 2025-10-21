@@ -38,7 +38,18 @@ export const UpdateBoardSchema = BOARD_COLLECTION_SCHEMA.pick({
   columnOrderIds: true,
 }).partial()
 
+export const MoveCardToDifferentColumnSchema = z.object({
+  currentCardId: ObjectIdCompatible,
+  prevColumnId: ObjectIdCompatible,
+  prevCardOrderIds: z.array(ObjectIdCompatible).min(1),
+  nextColumnId: ObjectIdCompatible,
+  nextCardOrderIds: z.array(ObjectIdCompatible).min(1),
+})
+
 export type BoardSchema = z.infer<typeof BOARD_COLLECTION_SCHEMA>
 export type CreateBoard = z.infer<typeof CreateBoardSchema>
 export type CreateBoardWithSlug = z.infer<typeof CreateBoardWithSlugSchema>
 export type UpdateBoard = z.infer<typeof UpdateBoardSchema>
+export type MoveCardToDifferentColumn = z.infer<
+  typeof MoveCardToDifferentColumnSchema
+>

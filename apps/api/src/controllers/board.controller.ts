@@ -34,6 +34,15 @@ class BoardController {
       next(error)
     }
   }
+
+  moveCardToDifferentColumn: RequestHandler = async (req, res, next) => {
+    try {
+      await boardService.moveCardToDifferentColumn(req.body)
+      res.status(StatusCodes.OK).json()
+    } catch (error) {
+      next(error)
+    }
+  }
 }
 
 export const boardController = new BoardController()

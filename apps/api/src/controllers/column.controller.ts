@@ -23,6 +23,17 @@ class ColumnController {
       next(error)
     }
   }
+
+  deleteItem: RequestHandler = async (req, res, next) => {
+    try {
+      const columnId = req.params.id
+
+      await columnService.deleteItem(columnId)
+      res.status(StatusCodes.OK).json()
+    } catch (error) {
+      next(error)
+    }
+  }
 }
 
 export const columnController = new ColumnController()

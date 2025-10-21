@@ -1,6 +1,7 @@
 import { StatusCodes } from 'http-status-codes'
 import type { CreateColumn, UpdateColumn } from '../models/column.model'
 import { boardRepository } from '../repositories/board.repository'
+import { cardRepository } from '../repositories/card.repository'
 import { columnRepository } from '../repositories/column.repository'
 import ApiError from '../utils/api-error'
 
@@ -26,6 +27,18 @@ class ColumnService {
     }
 
     return updatedColumn
+  }
+
+  deleteItem = async (columnId: string) => {
+    const targetColumn = await columnRepository.findOneById(columnId)
+
+    if (!targetColumn) {
+      throw new ApiError(StatusCodes.NOT_FOUND, 'Column not found!')
+    }
+
+    await columnRepository.deleteOneById(columnId)
+    await cardRepository.deleteManyByColumnId(columnId)
+    await boardRepository.pullColumnOrderIds(targetColumn)
   }
 }
 

@@ -2,15 +2,19 @@ import { StatusCodes } from 'http-status-codes'
 import { cloneDeep, omit } from 'lodash'
 import type { WithId } from 'mongodb'
 import slug from 'slug'
+import { getDb } from '../config/mongodb'
 import type {
   BoardSchema,
   CreateBoard,
   CreateBoardWithSlug,
+  MoveCardToDifferentColumn,
   UpdateBoard,
 } from '../models/board.model'
 import type { CardSchema } from '../models/card.model'
 import type { ColumnSchema } from '../models/column.model'
 import { boardRepository } from '../repositories/board.repository'
+import { cardRepository } from '../repositories/card.repository'
+import { columnRepository } from '../repositories/column.repository'
 import ApiError from '../utils/api-error'
 
 class BoardService {
@@ -52,6 +56,26 @@ class BoardService {
     }
 
     return updatedBoard
+  }
+
+  moveCardToDifferentColumn = async (data: MoveCardToDifferentColumn) => {
+    const session = getDb().client.startSession()
+
+    try {
+      await session.withTransaction(async () => {
+        await columnRepository.update(data.prevColumnId, {
+          cardOrderIds: data.prevCardOrderIds,
+        })
+        await columnRepository.update(data.nextColumnId, {
+          cardOrderIds: data.nextCardOrderIds,
+        })
+        await cardRepository.update(data.currentCardId, {
+          columnId: data.nextColumnId,
+        })
+      })
+    } finally {
+      await session.endSession()
+    }
   }
 }
 
