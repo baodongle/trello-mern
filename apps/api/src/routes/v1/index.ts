@@ -3,6 +3,7 @@ import { StatusCodes } from 'http-status-codes'
 import { boardRouter } from './board.route'
 import { cardRouter } from './card.route'
 import { columnRouter } from './column.route'
+import { userRoute } from './user.route'
 
 const router = express.Router()
 
@@ -13,5 +14,6 @@ router.get('/status', (req, res) => {
 router.use('/boards', boardRouter)
 router.use('/columns', columnRouter)
 router.use('/cards', cardRouter)
+router.use('/users', userRoute)
 
 export const APIs_V1: Router = router

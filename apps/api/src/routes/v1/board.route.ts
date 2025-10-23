@@ -1,8 +1,8 @@
-import express, { type Router } from 'express'
+import { Router } from 'express'
 import { boardController } from '../../controllers/board.controller'
 import { boardValidation } from '../../validations/board.validation'
 
-const router = express.Router()
+const router = Router()
 
 router.route('/').post(boardValidation.createNew, boardController.createNew)
 router

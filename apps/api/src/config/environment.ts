@@ -13,6 +13,10 @@ export const env = createEnv({
     DATABASE_NAME: z.string().min(1),
     HOST: z.string().min(1),
     PORT: z.coerce.number(),
+
+    BREVO_API_KEY: z.string().min(1),
+    ADMIN_EMAIL_ADDRESS: z.string().min(1),
+    ADMIN_EMAIL_NAME: z.string().min(1),
   },
   runtimeEnv: process.env,
 })

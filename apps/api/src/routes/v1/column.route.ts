@@ -1,8 +1,8 @@
-import express, { type Router } from 'express'
+import { Router } from 'express'
 import { columnController } from '../../controllers/column.controller'
 import { columnValidation } from '../../validations/column.validation'
 
-const router = express.Router()
+const router = Router()
 
 router.route('/').post(columnValidation.createNew, columnController.createNew)
 router
