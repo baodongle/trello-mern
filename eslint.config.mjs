@@ -59,6 +59,7 @@ export default [
         { argsIgnorePattern: 'next' },
       ],
       '@typescript-eslint/restrict-template-expressions': 'warn',
+      'fsecond/prefer-destructured-optionals': 'off',
       'no-console': 'warn',
       'no-restricted-syntax/noAccessModifiers': 'off',
       'no-restricted-syntax/noClasses': 'off',

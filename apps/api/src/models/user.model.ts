@@ -13,7 +13,7 @@ export const USER_COLLECTION_SCHEMA = z.object({
   avatar: z.url().nullable().default(null),
   role: z.enum(USER_ROLES).default('client'),
   isActive: z.boolean().default(false),
-  verifyToken: z.string(),
+  verifyToken: z.string().nullable(),
   createdAt: z.date().default(() => new Date()),
   updatedAt: z.date().nullable().default(null),
   _destroy: z.boolean().default(false),
@@ -39,14 +39,18 @@ export const LoginSchema = USER_COLLECTION_SCHEMA.pick({
 
 export const UpdateUserSchema = USER_COLLECTION_SCHEMA.pick({
   displayName: true,
-}).extend({
-  currentPassword: z
-    .string()
-    .regex(PASSWORD_REGEX, `Current password: ${PASSWORD_MESSAGE}`),
-  newPassword: z
-    .string()
-    .regex(PASSWORD_REGEX, `New password: ${PASSWORD_MESSAGE}`),
+  isActive: true,
+  verifyToken: true,
 })
+  .extend({
+    currentPassword: z
+      .string()
+      .regex(PASSWORD_REGEX, `Current password: ${PASSWORD_MESSAGE}`),
+    newPassword: z
+      .string()
+      .regex(PASSWORD_REGEX, `New password: ${PASSWORD_MESSAGE}`),
+  })
+  .partial()
 
 export type UserSchema = z.infer<typeof USER_COLLECTION_SCHEMA>
 export type CreateUser = z.infer<typeof CreateUserSchema>

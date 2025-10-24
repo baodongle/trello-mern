@@ -1,6 +1,8 @@
+import cookieParser from 'cookie-parser'
 import cors from 'cors'
 import exitHook from 'exit-hook'
 import express from 'express'
+import nocache from 'nocache'
 import { corsOptions } from './config/cors'
 import { env } from './config/environment'
 import { closeDb, connectDb } from './config/mongodb'
@@ -12,6 +14,10 @@ const startServer = () => {
   const port = env.PORT
 
   const app = express()
+
+  app.use(nocache())
+
+  app.use(cookieParser())
 
   app.use(cors(corsOptions))
 
