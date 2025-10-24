@@ -3,7 +3,6 @@ import { ObjectId } from 'mongodb'
 import { getDb } from '../config/mongodb'
 import {
   type CreateUser,
-  type UpdateUser,
   USER_COLLECTION_NAME,
   USER_COLLECTION_SCHEMA,
   type UserSchema,
@@ -32,7 +31,7 @@ class UserRepository {
       .findOne({ email })
   }
 
-  update = async (userId: string | ObjectId, data: UpdateUser) => {
+  update = async (userId: string | ObjectId, data: Partial<UserSchema>) => {
     const updateData = {
       ...omit(data, INVALID_UPDATE_FIELDS),
       updatedAt: new Date(),

@@ -74,6 +74,22 @@ class UserController {
       next(new ApiError(StatusCodes.FORBIDDEN, 'Invalid refresh token!'))
     }
   }
+
+  update: RequestHandler = async (req, res, next) => {
+    try {
+      const { _id: userId } = req.jwtDecoded
+      const userAvatarFile = req.file
+      const updatedUser = await userService.update(
+        userId,
+        req.body,
+        userAvatarFile,
+      )
+
+      res.status(StatusCodes.OK).json(updatedUser)
+    } catch (error) {
+      next(error)
+    }
+  }
 }
 
 export const userController = new UserController()

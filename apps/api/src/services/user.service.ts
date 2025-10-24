@@ -2,10 +2,18 @@ import * as argon2 from 'argon2'
 import { StatusCodes } from 'http-status-codes'
 import { sign, verify } from 'jsonwebtoken'
 import { pick } from 'lodash'
+import type { WithId } from 'mongodb'
 import { v4 as uuidv4 } from 'uuid'
 import { env } from '../config/environment'
-import type { CreateUser, Login, VerifyAccount } from '../models/user.model'
+import type {
+  CreateUser,
+  Login,
+  UpdateUser,
+  UserSchema,
+  VerifyAccount,
+} from '../models/user.model'
 import { brevoProvider } from '../providers/brevo.provider'
+import { cloudinaryProvider } from '../providers/cloudinary.provider'
 import { userRepository } from '../repositories/user.repository'
 import ApiError from '../utils/api-error'
 import { pickUser } from '../utils/formatter'
@@ -100,6 +108,53 @@ class UserService {
     })
 
     return { accessToken }
+  }
+
+  update = async (
+    userId: string,
+    data: UpdateUser,
+    userAvatarFile?: Express.Multer.File,
+  ) => {
+    const existUser = await userRepository.findOneById(userId)
+
+    if (!existUser) {
+      throw new ApiError(StatusCodes.NOT_FOUND, 'User not found!')
+    }
+    if (!existUser.isActive) {
+      throw new ApiError(StatusCodes.BAD_REQUEST, 'User not verified!')
+    }
+
+    let updatedUser: WithId<UserSchema> | null
+
+    if (data.currentPassword && data.newPassword) {
+      const match = await argon2.verify(
+        existUser.password,
+        data.currentPassword,
+      )
+
+      if (!match) {
+        throw new ApiError(StatusCodes.BAD_REQUEST, 'Invalid password!')
+      }
+
+      const hashPassword = await argon2.hash(data.newPassword)
+
+      updatedUser = await userRepository.update(userId, {
+        password: hashPassword,
+      })
+    } else if (userAvatarFile) {
+      const uploadResult = await cloudinaryProvider.streamUpload(
+        userAvatarFile.buffer,
+        'users',
+      )
+
+      updatedUser = await userRepository.update(userId, {
+        avatar: uploadResult.secure_url,
+      })
+    } else {
+      updatedUser = await userRepository.update(userId, data)
+    }
+
+    return pickUser(updatedUser)
   }
 }
 

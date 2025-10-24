@@ -39,8 +39,6 @@ export const LoginSchema = USER_COLLECTION_SCHEMA.pick({
 
 export const UpdateUserSchema = USER_COLLECTION_SCHEMA.pick({
   displayName: true,
-  isActive: true,
-  verifyToken: true,
 })
   .extend({
     currentPassword: z

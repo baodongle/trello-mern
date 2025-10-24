@@ -24,6 +24,10 @@ export const env = createEnv({
     REFRESH_JWT_SECRET: z
       .string()
       .min(32, 'REFRESH_JWT_SECRET must be at least 32 characters'),
+
+    CLOUDINARY_CLOUD_NAME: z.string(),
+    CLOUDINARY_API_KEY: z.string(),
+    CLOUDINARY_API_SECRET: z.string(),
   },
   runtimeEnv: process.env,
 })
