@@ -5,7 +5,8 @@ import { boardService } from '../services/board.service'
 class BoardController {
   createNew: RequestHandler = async (req, res, next) => {
     try {
-      const createdBoard = await boardService.createNew(req.body)
+      const { _id: userId } = req.jwtDecoded
+      const createdBoard = await boardService.createNew(userId, req.body)
 
       res.status(StatusCodes.CREATED).json(createdBoard)
     } catch (error) {
@@ -15,8 +16,9 @@ class BoardController {
 
   getDetails: RequestHandler = async (req, res, next) => {
     try {
+      const { _id: userId } = req.jwtDecoded
       const boardId = req.params.id
-      const board = await boardService.getDetails(boardId)
+      const board = await boardService.getDetails(userId, boardId)
 
       res.status(StatusCodes.OK).json(board)
     } catch (error) {

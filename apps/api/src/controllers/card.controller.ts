@@ -16,7 +16,14 @@ class CardController {
   update: RequestHandler = async (req, res, next) => {
     try {
       const cardId = req.params.id
-      const updatedCard = await cardService.update(cardId, req.body)
+      const cardCoverFile = req.file
+      const userInfo = req.jwtDecoded
+      const updatedCard = await cardService.update(
+        cardId,
+        req.body,
+        userInfo,
+        cardCoverFile,
+      )
 
       res.status(StatusCodes.OK).json(updatedCard)
     } catch (error) {

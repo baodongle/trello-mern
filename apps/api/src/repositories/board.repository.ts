@@ -13,46 +13,49 @@ import {
   COLUMN_COLLECTION_NAME,
   type ColumnSchema,
 } from '../models/column.model'
+import { USER_COLLECTION_NAME, type UserSchema } from '../models/user.model'
 
 const INVALID_UPDATE_FIELDS = ['_id', 'createdAt']
 
 class BoardRepository {
-  createNew = async (data: CreateBoardWithSlug) => {
+  createNew = async (userId: string, data: CreateBoardWithSlug) => {
     const validData = this.validateBeforeCreate(data)
+    const newBoardToAdd = {
+      ...validData,
+      ownerIds: [new ObjectId(userId)],
+    }
 
-    return await getDb()
-      .collection<BoardSchema>(BOARD_COLLECTION_NAME)
-      .insertOne(validData)
+    return await this.getCollection().insertOne(newBoardToAdd)
   }
 
-  getDetails = async (boardId: string) => {
-    const result = await getDb()
-      .collection<BoardSchema>(BOARD_COLLECTION_NAME)
+  getDetails = async (userId: string, boardId: string) => {
+    const queryConditions: Document[] = [
+      { _id: new ObjectId(boardId) },
+      { _destroy: false },
+      {
+        $or: [
+          { ownerIds: { $all: [new ObjectId(userId)] } },
+          { memberIds: { $all: [new ObjectId(userId)] } },
+        ],
+      },
+    ]
+    const result = await this.getCollection()
       .aggregate<
         BoardSchema & {
           columns: WithId<ColumnSchema>[]
           cards: CardSchema[]
+          owners: WithId<Omit<UserSchema, 'password' | 'verifyToken'>>[]
+          members: WithId<Omit<UserSchema, 'password' | 'verifyToken'>>[]
         }
       >([
-        {
-          $match: {
-            _id: new ObjectId(boardId),
-            _destroy: false,
-          },
-        },
+        { $match: { $and: queryConditions } },
         {
           $lookup: {
             from: COLUMN_COLLECTION_NAME,
             localField: '_id',
             foreignField: 'boardId',
             as: 'columns',
-            pipeline: [
-              {
-                $match: {
-                  _destroy: false,
-                },
-              },
-            ],
+            pipeline: [{ $match: { _destroy: false } }],
           },
         },
         {
@@ -61,12 +64,30 @@ class BoardRepository {
             localField: '_id',
             foreignField: 'boardId',
             as: 'cards',
+            pipeline: [{ $match: { _destroy: false } }],
+          },
+        },
+        {
+          $lookup: {
+            from: USER_COLLECTION_NAME,
+            localField: 'ownerIds',
+            foreignField: '_id',
+            as: 'owners',
             pipeline: [
-              {
-                $match: {
-                  _destroy: false,
-                },
-              },
+              { $match: { _destroy: false } },
+              { $project: { password: 0, verifyToken: 0 } },
+            ],
+          },
+        },
+        {
+          $lookup: {
+            from: USER_COLLECTION_NAME,
+            localField: 'memberIds',
+            foreignField: '_id',
+            as: 'members',
+            pipeline: [
+              { $match: { _destroy: false } },
+              { $project: { password: 0, verifyToken: 0 } },
             ],
           },
         },
@@ -77,13 +98,11 @@ class BoardRepository {
   }
 
   pushColumnOrderIds = async (column: WithId<ColumnSchema>) => {
-    return await getDb()
-      .collection<BoardSchema>(BOARD_COLLECTION_NAME)
-      .findOneAndUpdate(
-        { _id: column.boardId },
-        { $push: { columnOrderIds: column._id } },
-        { returnDocument: 'after' },
-      )
+    return await this.getCollection().findOneAndUpdate(
+      { _id: column.boardId },
+      { $push: { columnOrderIds: column._id } },
+      { returnDocument: 'after' },
+    )
   }
 
   update = async (boardId: string | ObjectId, data: UpdateBoard) => {
@@ -92,23 +111,19 @@ class BoardRepository {
       updatedAt: new Date(),
     }
 
-    return await getDb()
-      .collection<BoardSchema>(BOARD_COLLECTION_NAME)
-      .findOneAndUpdate(
-        { _id: new ObjectId(boardId), _destroy: false },
-        { $set: updateData },
-        { returnDocument: 'after' },
-      )
+    return await this.getCollection().findOneAndUpdate(
+      { _id: new ObjectId(boardId), _destroy: false },
+      { $set: updateData },
+      { returnDocument: 'after' },
+    )
   }
 
   pullColumnOrderIds = async (column: WithId<ColumnSchema>) => {
-    return await getDb()
-      .collection<BoardSchema>(BOARD_COLLECTION_NAME)
-      .findOneAndUpdate(
-        { _id: column.boardId },
-        { $pull: { columnOrderIds: column._id } },
-        { returnDocument: 'after' },
-      )
+    return await this.getCollection().findOneAndUpdate(
+      { _id: column.boardId },
+      { $pull: { columnOrderIds: column._id } },
+      { returnDocument: 'after' },
+    )
   }
 
   getBoards = async (
@@ -141,8 +156,7 @@ class BoardRepository {
       })
     }
 
-    const query = await getDb()
-      .collection<BoardSchema>(BOARD_COLLECTION_NAME)
+    const query = await this.getCollection()
       .aggregate(
         [
           { $match: { $and: queryConditions } },
@@ -170,6 +184,9 @@ class BoardRepository {
       totalBoards: result.queryTotalBoards[0]?.totalBoards || 0, // eslint-disable-line @typescript-eslint/no-unsafe-member-access
     }
   }
+
+  private getCollection = () =>
+    getDb().collection<BoardSchema>(BOARD_COLLECTION_NAME)
 
   private validateBeforeCreate = (data: CreateBoardWithSlug) => {
     return BOARD_COLLECTION_SCHEMA.parse(data)

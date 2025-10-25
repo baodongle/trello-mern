@@ -20,25 +20,19 @@ class ColumnRepository {
       boardId: new ObjectId(validData.boardId),
     }
 
-    return await getDb()
-      .collection<ColumnSchema>(COLUMN_COLLECTION_NAME)
-      .insertOne(newColumnToAdd)
+    return await this.getCollection().insertOne(newColumnToAdd)
   }
 
   findOneById = async (columnId: string | ObjectId) => {
-    return await getDb()
-      .collection<ColumnSchema>(COLUMN_COLLECTION_NAME)
-      .findOne({ _id: new ObjectId(columnId) })
+    return await this.getCollection().findOne({ _id: new ObjectId(columnId) })
   }
 
   pushCardOrderIds = async (card: WithId<CardSchema>) => {
-    return await getDb()
-      .collection<ColumnSchema>(COLUMN_COLLECTION_NAME)
-      .findOneAndUpdate(
-        { _id: card.columnId },
-        { $push: { cardOrderIds: card._id } },
-        { returnDocument: 'after' },
-      )
+    return await this.getCollection().findOneAndUpdate(
+      { _id: card.columnId },
+      { $push: { cardOrderIds: card._id } },
+      { returnDocument: 'after' },
+    )
   }
 
   update = async (columnId: string | ObjectId, data: UpdateColumn) => {
@@ -47,19 +41,19 @@ class ColumnRepository {
       updatedAt: new Date(),
     }
 
-    return await getDb()
-      .collection<ColumnSchema>(COLUMN_COLLECTION_NAME)
-      .findOneAndUpdate(
-        { _id: new ObjectId(columnId), _destroy: false },
-        { $set: updateData },
-        { returnDocument: 'after' },
-      )
+    return await this.getCollection().findOneAndUpdate(
+      { _id: new ObjectId(columnId), _destroy: false },
+      { $set: updateData },
+      { returnDocument: 'after' },
+    )
   }
 
   deleteOneById = async (columnId: string | ObjectId) => {
-    return await getDb()
-      .collection<ColumnSchema>(COLUMN_COLLECTION_NAME)
-      .deleteOne({ _id: new ObjectId(columnId) })
+    return await this.getCollection().deleteOne({ _id: new ObjectId(columnId) })
+  }
+
+  private getCollection = () => {
+    return getDb().collection<ColumnSchema>(COLUMN_COLLECTION_NAME)
   }
 
   private validateBeforeCreate = (data: CreateColumn) => {

@@ -1,11 +1,13 @@
 import { omit } from 'lodash'
-import { ObjectId } from 'mongodb'
+import { type Document, ObjectId } from 'mongodb'
 import { getDb } from '../config/mongodb'
 import {
   CARD_COLLECTION_NAME,
   CARD_COLLECTION_SCHEMA,
   type CardSchema,
+  type Comment,
   type CreateCard,
+  type IncomingMember,
   type UpdateCard,
 } from '../models/card.model'
 
@@ -20,16 +22,11 @@ class CardRepository {
       columnId: new ObjectId(validData.columnId),
     }
 
-    return await getDb()
-      .collection<CardSchema>(CARD_COLLECTION_NAME)
-      .insertOne(newCardToAdd)
+    return this.getCollection().insertOne(newCardToAdd)
   }
 
-  findOneById = async (cardId: ObjectId) => {
-    return await getDb()
-      .collection<CardSchema>(CARD_COLLECTION_NAME)
-      .findOne({ _id: cardId })
-  }
+  findOneById = async (cardId: ObjectId) =>
+    this.getCollection().findOne({ _id: cardId })
 
   update = async (cardId: string | ObjectId, data: UpdateCard) => {
     const updateData = {
@@ -37,20 +34,46 @@ class CardRepository {
       updatedAt: new Date(),
     }
 
-    return await getDb()
-      .collection<CardSchema>(CARD_COLLECTION_NAME)
-      .findOneAndUpdate(
-        { _id: new ObjectId(cardId), _destroy: false },
-        { $set: updateData },
-        { returnDocument: 'after' },
-      )
+    return this.getCollection().findOneAndUpdate(
+      { _id: new ObjectId(cardId), _destroy: false },
+      { $set: updateData },
+      { returnDocument: 'after' },
+    )
   }
 
   deleteManyByColumnId = async (columnId: string | ObjectId) => {
-    return await getDb()
-      .collection<CardSchema>(CARD_COLLECTION_NAME)
-      .deleteMany({ columnId: new ObjectId(columnId) })
+    return this.getCollection().deleteMany({ columnId: new ObjectId(columnId) })
   }
+
+  unshiftNewComment = async (
+    cardId: string | ObjectId,
+    commentData: Comment,
+  ) => {
+    return await this.getCollection().findOneAndUpdate(
+      { _id: new ObjectId(cardId) },
+      { $push: { comments: { $each: [commentData], $position: 0 } } },
+      { returnDocument: 'after' },
+    )
+  }
+
+  updateMembers = async (
+    cardId: string | ObjectId,
+    incomingMember: IncomingMember,
+  ) => {
+    const updateCondition: Document =
+      incomingMember.action === 'add'
+        ? { $push: { memberIds: new ObjectId(incomingMember.userId) } }
+        : { $pull: { memberIds: new ObjectId(incomingMember.userId) } }
+
+    return await this.getCollection().findOneAndUpdate(
+      { _id: new ObjectId(cardId) },
+      updateCondition,
+      { returnDocument: 'after' },
+    )
+  }
+
+  private getCollection = () =>
+    getDb().collection<CardSchema>(CARD_COLLECTION_NAME)
 
   private validateBeforeCreate = (data: CreateCard) => {
     return CARD_COLLECTION_SCHEMA.parse(data)

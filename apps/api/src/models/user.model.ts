@@ -1,3 +1,4 @@
+import type { WithId } from 'mongodb'
 import { z } from 'zod'
 
 const USER_ROLES = ['client', 'admin'] as const
@@ -55,3 +56,7 @@ export type CreateUser = z.infer<typeof CreateUserSchema>
 export type VerifyAccount = z.infer<typeof VerifyAccountSchema>
 export type Login = z.infer<typeof LoginSchema>
 export type UpdateUser = z.infer<typeof UpdateUserSchema>
+
+export type UserInfo = WithId<{
+  email: string
+}>

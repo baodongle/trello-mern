@@ -19,17 +19,17 @@ import ApiError from '../utils/api-error'
 import { DEFAULT_PAGE, DEFAULT_PAGE_SIZE } from '../utils/constants'
 
 class BoardService {
-  createNew = (body: CreateBoard) => {
+  createNew = (userId: string, body: CreateBoard) => {
     const newBoard: CreateBoardWithSlug = {
       ...body,
       slug: slug(body.title),
     }
 
-    return boardRepository.createNew(newBoard)
+    return boardRepository.createNew(userId, newBoard)
   }
 
-  getDetails = async (boardId: string) => {
-    const board = await boardRepository.getDetails(boardId)
+  getDetails = async (userId: string, boardId: string) => {
+    const board = await boardRepository.getDetails(userId, boardId)
 
     if (!board) {
       throw new ApiError(StatusCodes.NOT_FOUND, 'Board not found!')

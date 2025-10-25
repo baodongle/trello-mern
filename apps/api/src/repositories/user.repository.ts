@@ -14,22 +14,15 @@ class UserRepository {
   createNew = async (data: CreateUser) => {
     const validData = this.validateBeforeCreate(data)
 
-    return await getDb()
-      .collection<UserSchema>(USER_COLLECTION_NAME)
-      .insertOne(validData)
+    return await this.getCollection().insertOne(validData)
   }
 
   findOneById = async (userId: string | ObjectId) => {
-    return await getDb()
-      .collection<UserSchema>(USER_COLLECTION_NAME)
-      .findOne({ _id: new ObjectId(userId) })
+    return await this.getCollection().findOne({ _id: new ObjectId(userId) })
   }
 
-  findOneByEmail = async (email: string) => {
-    return await getDb()
-      .collection<UserSchema>(USER_COLLECTION_NAME)
-      .findOne({ email })
-  }
+  findOneByEmail = async (email: string) =>
+    await this.getCollection().findOne({ email })
 
   update = async (userId: string | ObjectId, data: Partial<UserSchema>) => {
     const updateData = {
@@ -37,14 +30,15 @@ class UserRepository {
       updatedAt: new Date(),
     }
 
-    return await getDb()
-      .collection<UserSchema>(USER_COLLECTION_NAME)
-      .findOneAndUpdate(
-        { _id: new ObjectId(userId), _destroy: false },
-        { $set: updateData },
-        { returnDocument: 'after' },
-      )
+    return await this.getCollection().findOneAndUpdate(
+      { _id: new ObjectId(userId), _destroy: false },
+      { $set: updateData },
+      { returnDocument: 'after' },
+    )
   }
+
+  private getCollection = () =>
+    getDb().collection<UserSchema>(USER_COLLECTION_NAME)
 
   private validateBeforeCreate = (data: CreateUser) => {
     return USER_COLLECTION_SCHEMA.parse(data)
