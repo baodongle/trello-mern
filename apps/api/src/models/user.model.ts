@@ -1,7 +1,7 @@
 import type { WithId } from 'mongodb'
 import { z } from 'zod'
+import { USER_ROLES } from '../utils/constants'
 
-const USER_ROLES = ['client', 'admin'] as const
 const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*\d)[A-Z\d\W]{8,256}$/i
 const PASSWORD_MESSAGE =
   'Password must include at least 1 letter, a number, and at least 8 characters.'
@@ -52,10 +52,10 @@ export const UpdateUserSchema = USER_COLLECTION_SCHEMA.pick({
   .partial()
 
 export type UserSchema = z.infer<typeof USER_COLLECTION_SCHEMA>
-export type CreateUser = z.infer<typeof CreateUserSchema>
-export type VerifyAccount = z.infer<typeof VerifyAccountSchema>
-export type Login = z.infer<typeof LoginSchema>
-export type UpdateUser = z.infer<typeof UpdateUserSchema>
+export type CreateUser = z.input<typeof CreateUserSchema>
+export type VerifyAccount = z.input<typeof VerifyAccountSchema>
+export type Login = z.input<typeof LoginSchema>
+export type UpdateUser = z.input<typeof UpdateUserSchema>
 
 export type UserInfo = WithId<{
   email: string

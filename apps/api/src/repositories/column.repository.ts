@@ -35,9 +35,10 @@ class ColumnRepository {
     )
   }
 
-  update = async (columnId: string | ObjectId, data: UpdateColumn) => {
+  update = async (columnId: string, data: UpdateColumn) => {
     const updateData = {
       ...omit(data, INVALID_UPDATE_FIELDS),
+      cardOrderIds: data.cardOrderIds?.map((id) => new ObjectId(id)),
       updatedAt: new Date(),
     }
 

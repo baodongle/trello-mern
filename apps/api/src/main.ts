@@ -1,13 +1,16 @@
+import http from 'node:http'
 import cookieParser from 'cookie-parser'
 import cors from 'cors'
 import exitHook from 'exit-hook'
 import express from 'express'
 import nocache from 'nocache'
+import { Server } from 'socket.io'
 import { corsOptions } from './config/cors'
 import { env } from './config/environment'
 import { closeDb, connectDb } from './config/mongodb'
 import { errorHandlingMiddleware } from './middlewares/error-handling.middleware'
 import { APIs_V1 } from './routes/v1'
+import { inviteUserToBoardSocket } from './sockets/invite-user-to-board.socket'
 
 const startServer = () => {
   const host = env.HOST
@@ -27,7 +30,14 @@ const startServer = () => {
 
   app.use(errorHandlingMiddleware)
 
-  app.listen(port, host, () => {
+  const server = http.createServer(app)
+  const io = new Server(server, { cors: corsOptions })
+
+  io.on('connection', (socket) => {
+    inviteUserToBoardSocket(socket)
+  })
+
+  server.listen(port, host, () => {
     console.log(`3. [ ready ] http://${host}:${port}`)
   })
 

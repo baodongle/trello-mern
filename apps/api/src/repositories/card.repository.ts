@@ -28,9 +28,10 @@ class CardRepository {
   findOneById = async (cardId: ObjectId) =>
     this.getCollection().findOne({ _id: cardId })
 
-  update = async (cardId: string | ObjectId, data: UpdateCard) => {
+  update = async (cardId: string, data: UpdateCard) => {
     const updateData = {
       ...omit(data, INVALID_UPDATE_FIELDS),
+      columnId: data.columnId ? new ObjectId(data.columnId) : undefined,
       updatedAt: new Date(),
     }
 

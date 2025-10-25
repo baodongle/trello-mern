@@ -30,6 +30,5 @@ export const DeleteColumnSchema = z.object({
 })
 
 export type ColumnSchema = z.infer<typeof COLUMN_COLLECTION_SCHEMA>
-export type CreateColumn = z.infer<typeof CreateColumnSchema>
-export type UpdateColumn = z.infer<typeof UpdateColumnSchema>
-export type DeleteColumn = z.infer<typeof DeleteColumnSchema>
+export type CreateColumn = z.input<typeof CreateColumnSchema>
+export type UpdateColumn = z.input<typeof UpdateColumnSchema>

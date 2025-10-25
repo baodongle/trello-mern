@@ -49,9 +49,9 @@ export const MoveCardToDifferentColumnSchema = z.object({
 })
 
 export type BoardSchema = z.infer<typeof BOARD_COLLECTION_SCHEMA>
-export type CreateBoard = z.infer<typeof CreateBoardSchema>
-export type CreateBoardWithSlug = z.infer<typeof CreateBoardWithSlugSchema>
-export type UpdateBoard = z.infer<typeof UpdateBoardSchema>
-export type MoveCardToDifferentColumn = z.infer<
+export type CreateBoard = z.input<typeof CreateBoardSchema>
+export type CreateBoardWithSlug = z.input<typeof CreateBoardWithSlugSchema>
+export type UpdateBoard = z.input<typeof UpdateBoardSchema>
+export type MoveCardToDifferentColumn = z.input<
   typeof MoveCardToDifferentColumnSchema
 >

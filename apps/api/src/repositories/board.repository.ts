@@ -28,6 +28,10 @@ class BoardRepository {
     return await this.getCollection().insertOne(newBoardToAdd)
   }
 
+  findOneById = async (boardId: string | ObjectId) => {
+    return this.getCollection().findOne({ _id: new ObjectId(boardId) })
+  }
+
   getDetails = async (userId: string, boardId: string) => {
     const queryConditions: Document[] = [
       { _id: new ObjectId(boardId) },
@@ -105,9 +109,10 @@ class BoardRepository {
     )
   }
 
-  update = async (boardId: string | ObjectId, data: UpdateBoard) => {
+  update = async (boardId: string, data: UpdateBoard) => {
     const updateData = {
       ...omit(data, INVALID_UPDATE_FIELDS),
+      columnOrderIds: data.columnOrderIds?.map((id) => new ObjectId(id)),
       updatedAt: new Date(),
     }
 
@@ -145,13 +150,13 @@ class BoardRepository {
     ]
 
     if (queryFilters) {
-      Object.keys(queryFilters).forEach((key) => {
+      Object.entries(queryFilters).forEach(([key, value]) => {
         // case-sensitive
-        // queryConditions.push({ [key]: { $regex: queryFilters[key] } })
+        // queryConditions.push({ [key]: { $regex: new RegExp(value) } })
 
         // case-insensitive
         queryConditions.push({
-          [key]: { $regex: new RegExp(queryFilters[key], 'i') },
+          [key]: { $regex: new RegExp(value, 'i') },
         })
       })
     }
@@ -183,6 +188,14 @@ class BoardRepository {
       boards: result.queryBoards,
       totalBoards: result.queryTotalBoards[0]?.totalBoards || 0, // eslint-disable-line @typescript-eslint/no-unsafe-member-access
     }
+  }
+
+  pushMemberIds = async (boardId: ObjectId, userId: string) => {
+    return await this.getCollection().findOneAndUpdate(
+      { _id: boardId },
+      { $push: { memberIds: new ObjectId(userId) } },
+      { returnDocument: 'after' },
+    )
   }
 
   private getCollection = () =>

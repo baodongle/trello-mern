@@ -54,6 +54,6 @@ export const UpdateCardSchema = CARD_COLLECTION_SCHEMA.pick({
 
 export type Comment = z.infer<typeof CommentSchema>
 export type CardSchema = z.infer<typeof CARD_COLLECTION_SCHEMA>
-export type CreateCard = z.infer<typeof CreateCardSchema>
-export type IncomingMember = z.infer<typeof IncomingMemberSchema>
-export type UpdateCard = z.infer<typeof UpdateCardSchema>
+export type CreateCard = z.input<typeof CreateCardSchema>
+export type IncomingMember = z.input<typeof IncomingMemberSchema>
+export type UpdateCard = z.input<typeof UpdateCardSchema>
