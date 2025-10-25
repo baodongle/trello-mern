@@ -43,6 +43,23 @@ class BoardController {
       next(error)
     }
   }
+
+  getBoards: RequestHandler = async (req, res, next) => {
+    try {
+      const { _id: userId } = req.jwtDecoded
+      const { page, limit, q: queryFilters } = req.query
+      const result = await boardService.getBoards(
+        userId,
+        Number(page),
+        Number(limit),
+        queryFilters as Record<string, any>, // eslint-disable-line @typescript-eslint/no-explicit-any
+      )
+
+      res.status(StatusCodes.OK).json(result)
+    } catch (error) {
+      next(error)
+    }
+  }
 }
 
 export const boardController = new BoardController()

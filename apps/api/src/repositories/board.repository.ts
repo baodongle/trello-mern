@@ -1,5 +1,5 @@
 import { omit } from 'lodash'
-import { ObjectId, type WithId } from 'mongodb'
+import { type Document, ObjectId, type WithId } from 'mongodb'
 import { getDb } from '../config/mongodb'
 import {
   BOARD_COLLECTION_NAME,
@@ -111,8 +111,76 @@ class BoardRepository {
       )
   }
 
+  getBoards = async (
+    userId: string,
+    page: number,
+    limit: number,
+    queryFilters?: Document,
+  ) => {
+    const queryConditions: Document[] = [
+      // Exclude deleted boards
+      { _destroy: false },
+      // Boards where the user is the owner or a member
+      {
+        $or: [
+          { ownerIds: { $all: [new ObjectId(userId)] } },
+          { memberIds: { $all: [new ObjectId(userId)] } },
+        ],
+      },
+    ]
+
+    if (queryFilters) {
+      Object.keys(queryFilters).forEach((key) => {
+        // case-sensitive
+        // queryConditions.push({ [key]: { $regex: queryFilters[key] } })
+
+        // case-insensitive
+        queryConditions.push({
+          [key]: { $regex: new RegExp(queryFilters[key], 'i') },
+        })
+      })
+    }
+
+    const query = await getDb()
+      .collection<BoardSchema>(BOARD_COLLECTION_NAME)
+      .aggregate(
+        [
+          { $match: { $and: queryConditions } },
+          { $sort: { title: 1 } }, // Sort by title in ascending order
+          {
+            // Use $facet to group the results
+            $facet: {
+              queryBoards: [
+                { $skip: this.pagingSkipValue(page, limit) },
+                { $limit: limit },
+              ],
+              queryTotalBoards: [{ $count: 'totalBoards' }],
+            },
+          },
+        ],
+        {
+          collation: { locale: 'en' }, // Use English collation for case-insensitive matching
+        },
+      )
+      .toArray()
+    const result = query[0] || { queryBoards: [], queryTotalBoards: [] }
+
+    return {
+      boards: result.queryBoards,
+      totalBoards: result.queryTotalBoards[0]?.totalBoards || 0, // eslint-disable-line @typescript-eslint/no-unsafe-member-access
+    }
+  }
+
   private validateBeforeCreate = (data: CreateBoardWithSlug) => {
     return BOARD_COLLECTION_SCHEMA.parse(data)
+  }
+
+  private pagingSkipValue = (page: number, limit: number) => {
+    if (!page || !limit || page < 0 || limit < 0) {
+      return 0
+    }
+
+    return (page - 1) * limit
   }
 }
 

@@ -13,6 +13,8 @@ export const BOARD_COLLECTION_SCHEMA = z.object({
   description: z.string().min(3).max(255),
   type: z.enum(BOARD_TYPES),
   columnOrderIds: z.array(ObjectIdCompatible).default([]),
+  ownerIds: z.array(ObjectIdCompatible).default([]),
+  memberIds: z.array(ObjectIdCompatible).default([]),
   createdAt: z.date().default(() => new Date()),
   updatedAt: z.date().nullable().default(null),
   _destroy: z.boolean().default(false),

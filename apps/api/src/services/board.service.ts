@@ -16,6 +16,7 @@ import { boardRepository } from '../repositories/board.repository'
 import { cardRepository } from '../repositories/card.repository'
 import { columnRepository } from '../repositories/column.repository'
 import ApiError from '../utils/api-error'
+import { DEFAULT_PAGE, DEFAULT_PAGE_SIZE } from '../utils/constants'
 
 class BoardService {
   createNew = (body: CreateBoard) => {
@@ -76,6 +77,20 @@ class BoardService {
     } finally {
       await session.endSession()
     }
+  }
+
+  getBoards = async (
+    userId: string,
+    page?: number,
+    limit?: number,
+    queryFilters?: Record<string, any>, // eslint-disable-line @typescript-eslint/no-explicit-any
+  ) => {
+    return await boardRepository.getBoards(
+      userId,
+      page || DEFAULT_PAGE,
+      limit || DEFAULT_PAGE_SIZE,
+      queryFilters,
+    )
   }
 }
 

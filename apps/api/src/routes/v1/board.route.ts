@@ -7,6 +7,7 @@ const router = Router()
 
 router
   .route('/')
+  .get(authMiddleware, boardController.getBoards)
   .post(authMiddleware, boardValidation.createNew, boardController.createNew)
 router
   .route('/:id')
